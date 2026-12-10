@@ -1,5 +1,6 @@
 package com.isimg.stagematch.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -54,6 +55,9 @@ public class Offre {
     // ---------- Constructeurs ----------
 
     /** Constructeur vide : obligatoire pour que Jackson convertisse le JSON en objet. */
+    // ⭐ @JsonCreator : Jackson 3 (Spring Boot 4) utilise ce constructeur vide + les setters,
+    // et non le constructeur à plusieurs paramètres (sinon un champ absent provoquait une erreur JSON).
+    @JsonCreator
     public Offre() {
     }
 
@@ -63,7 +67,7 @@ public class Offre {
         this.entreprise = entreprise;
         this.ville = ville;
         this.description = description;
-        this.competencesRequises = new ArrayList<>(competencesRequises);
+        this.competencesRequises = competencesRequises == null ? new ArrayList<>() : new ArrayList<>(competencesRequises);
         this.nbPlaces = nbPlaces;
         this.dateLimite = dateLimite;
     }

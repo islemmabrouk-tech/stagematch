@@ -1,5 +1,6 @@
 package com.isimg.stagematch.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -36,6 +37,9 @@ public class Etudiant {
     // ---------- Constructeurs ----------
 
     /** Constructeur vide : obligatoire pour Jackson. */
+    // ⭐ @JsonCreator : Jackson 3 (Spring Boot 4) utilise ce constructeur vide + les setters,
+    // et non le constructeur à plusieurs paramètres (sinon un champ absent provoquait une erreur JSON).
+    @JsonCreator
     public Etudiant() {
     }
 
@@ -43,7 +47,7 @@ public class Etudiant {
         this.nom = nom;
         this.email = email;
         this.specialite = specialite;
-        this.competences = new ArrayList<>(competences);
+        this.competences = competences == null ? new ArrayList<>() : new ArrayList<>(competences);
     }
 
     // ---------- Getters / Setters ----------
