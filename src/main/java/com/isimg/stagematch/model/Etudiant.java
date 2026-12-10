@@ -1,0 +1,65 @@
+package com.isimg.stagematch.model;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Étudiant inscrit sur la plateforme, avec ses compétences.
+ * Les compétences sont comparées à celles des offres par l'algorithme de matching.
+ */
+public class Etudiant {
+
+    /** Identifiant unique, attribué par le serveur. */
+    private Long id;
+
+    @NotBlank(message = "Le nom est obligatoire")
+    @Size(min = 2, max = 80, message = "Le nom doit contenir entre 2 et 80 caractères")
+    private String nom;
+
+    // ⭐ BONUS : validation du format de l'email (ex : "islem@" est refusé)
+    @NotBlank(message = "L'email est obligatoire")
+    @Email(message = "Le format de l'email est invalide")
+    private String email;
+
+    @NotBlank(message = "La spécialité est obligatoire")
+    private String specialite;
+
+    @NotEmpty(message = "L'étudiant doit déclarer au moins une compétence")
+    @Size(max = 20, message = "20 compétences maximum")
+    private List<@NotBlank(message = "Une compétence ne peut pas être vide") String> competences = new ArrayList<>();
+
+    // ---------- Constructeurs ----------
+
+    /** Constructeur vide : obligatoire pour Jackson. */
+    public Etudiant() {
+    }
+
+    public Etudiant(String nom, String email, String specialite, List<String> competences) {
+        this.nom = nom;
+        this.email = email;
+        this.specialite = specialite;
+        this.competences = new ArrayList<>(competences);
+    }
+
+    // ---------- Getters / Setters ----------
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getNom() { return nom; }
+    public void setNom(String nom) { this.nom = nom; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public String getSpecialite() { return specialite; }
+    public void setSpecialite(String specialite) { this.specialite = specialite; }
+
+    public List<String> getCompetences() { return competences; }
+    public void setCompetences(List<String> competences) { this.competences = competences; }
+}
