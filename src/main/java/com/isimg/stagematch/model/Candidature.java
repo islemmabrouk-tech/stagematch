@@ -2,6 +2,7 @@ package com.isimg.stagematch.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
  * Le client envoie seulement : etudiantId, offreId (et une motivation facultative).
  * Le serveur calcule et remplit lui-même : id, score, statut, dateCandidature.
  */
+@Schema(description = "Candidature d'un étudiant à une offre (score, statut et date calculés par le serveur)")
 public class Candidature {
 
     // ⭐ BONUS : READ_ONLY = champ calculé par le serveur.
@@ -25,13 +27,16 @@ public class Candidature {
 
     @NotNull(message = "L'identifiant de l'étudiant est obligatoire")
     @Positive(message = "L'identifiant de l'étudiant doit être positif")
+    @Schema(example = "1")
     private Long etudiantId;
 
     @NotNull(message = "L'identifiant de l'offre est obligatoire")
     @Positive(message = "L'identifiant de l'offre doit être positif")
+    @Schema(example = "1")
     private Long offreId;
 
     @Size(max = 500, message = "La motivation ne doit pas dépasser 500 caractères")
+    @Schema(example = "Passionné par le développement backend.")
     private String motivation;
 
     /** Score de compatibilité (0 à 100), calculé automatiquement par l'algorithme de matching. */

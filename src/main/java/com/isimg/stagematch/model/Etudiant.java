@@ -1,6 +1,7 @@
 package com.isimg.stagematch.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -13,25 +14,31 @@ import java.util.List;
  * Étudiant inscrit sur la plateforme, avec ses compétences.
  * Les compétences sont comparées à celles des offres par l'algorithme de matching.
  */
+@Schema(description = "Étudiant inscrit sur la plateforme")
 public class Etudiant {
 
     /** Identifiant unique, attribué par le serveur. */
+    @Schema(description = "Identifiant attribué par le serveur", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
     @NotBlank(message = "Le nom est obligatoire")
     @Size(min = 2, max = 80, message = "Le nom doit contenir entre 2 et 80 caractères")
+    @Schema(example = "Sami Jlassi")
     private String nom;
 
     // ⭐ BONUS : validation du format de l'email (ex : "islem@" est refusé)
     @NotBlank(message = "L'email est obligatoire")
     @Email(message = "Le format de l'email est invalide")
+    @Schema(description = "Unique, enregistré en minuscules", example = "sami.jlassi@isimg.tn")
     private String email;
 
     @NotBlank(message = "La spécialité est obligatoire")
+    @Schema(example = "LSIM")
     private String specialite;
 
     @NotEmpty(message = "L'étudiant doit déclarer au moins une compétence")
     @Size(max = 20, message = "20 compétences maximum")
+    @Schema(example = "[\"Java\", \"Spring Boot\", \"Git\"]")
     private List<@NotBlank(message = "Une compétence ne peut pas être vide") String> competences = new ArrayList<>();
 
     // ---------- Constructeurs ----------

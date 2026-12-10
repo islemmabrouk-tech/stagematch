@@ -11,8 +11,8 @@
 	<groupId>com.isimg</groupId>
 	<artifactId>stagematch</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>StageMatch</name>
+	<description>Service Web RESTful de mise en relation étudiants / offres de stage (projet SOA, LSIM3 ISIM Gabès)</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- Springdoc 3.x = génération Spring Boot 4 (le TP utilisait 2.8.x pour Spring Boot 3) -->
+		<springdoc.version>3.1.1</springdoc.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -37,6 +39,12 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<!-- Documentation OpenAPI + Swagger UI (section 8 du cahier des charges) -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc.version}</version>
 		</dependency>
 
 		<dependency>

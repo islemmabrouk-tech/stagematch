@@ -1,6 +1,7 @@
 package com.isimg.stagematch.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -20,36 +21,45 @@ import java.util.List;
  * ⭐ BONUS par rapport au TP 4 : les règles de validation sont déclarées
  * directement sur les attributs (Bean Validation) au lieu de "if" dans le contrôleur.
  */
+@Schema(description = "Offre de stage publiée par une entreprise")
 public class Offre {
 
     /** Identifiant unique, attribué par le serveur (jamais par le client). */
+    @Schema(description = "Identifiant attribué par le serveur", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
     @NotBlank(message = "Le titre est obligatoire")
     @Size(min = 3, max = 100, message = "Le titre doit contenir entre 3 et 100 caractères")
+    @Schema(example = "Développeur Backend Spring Boot")
     private String titre;
 
     @NotBlank(message = "Le nom de l'entreprise est obligatoire")
     @Size(max = 100, message = "Le nom de l'entreprise ne doit pas dépasser 100 caractères")
+    @Schema(example = "TechSud Gabès")
     private String entreprise;
 
     @NotBlank(message = "La ville est obligatoire")
+    @Schema(example = "Gabès")
     private String ville;
 
     @Size(max = 1000, message = "La description ne doit pas dépasser 1000 caractères")
+    @Schema(example = "Développement d'API REST pour une plateforme logistique.")
     private String description;
 
     @NotEmpty(message = "Au moins une compétence requise doit être indiquée")
     @Size(max = 15, message = "15 compétences maximum")
+    @Schema(description = "Compétences requises (doublons fusionnés automatiquement)", example = "[\"Java\", \"Spring Boot\", \"REST\", \"Git\"]")
     private List<@NotBlank(message = "Une compétence ne peut pas être vide") String> competencesRequises = new ArrayList<>();
 
     @NotNull(message = "Le nombre de places est obligatoire")
     @Min(value = 1, message = "Il faut au moins 1 place")
     @Max(value = 10, message = "10 places maximum par offre")
+    @Schema(example = "2", minimum = "1", maximum = "10")
     private Integer nbPlaces;
 
     @NotNull(message = "La date limite est obligatoire")
     @FutureOrPresent(message = "La date limite ne peut pas être dans le passé")
+    @Schema(description = "Format AAAA-MM-JJ, aujourd'hui ou plus tard", example = "2027-03-31")
     private LocalDate dateLimite;
 
     // ---------- Constructeurs ----------
