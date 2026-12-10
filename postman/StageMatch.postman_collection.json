@@ -1,0 +1,1353 @@
+{
+  "info": {
+    "_postman_id": "ba462ada-6c7e-4ab7-ac89-d016ae9df78e",
+    "name": "StageMatch API",
+    "description": "Collection de tests du projet StageMatch (SOA et Services Web, LSIM3 — ISIM Gabès).\n\n⚠️ Redémarrer le serveur avant chaque exécution complète (stockage en mémoire).\nExécution : clic droit sur la collection → Run collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Date limite toujours dans le futur (aujourd'hui + 60 jours), format AAAA-MM-JJ",
+          "const d = new Date(); d.setDate(d.getDate() + 60);",
+          "pm.collectionVariables.set('dateFuture', d.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "offreId",
+      "value": ""
+    },
+    {
+      "key": "candidatureId",
+      "value": ""
+    },
+    {
+      "key": "dateFuture",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CRUD des offres (scénarios 6 à 11)",
+      "item": [
+        {
+          "name": "01 - Lister les offres (liste initiale)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Liste initiale → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La réponse est un tableau JSON\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"Au moins 3 offres initiales\", () => pm.expect(pm.response.json().length).to.be.at.least(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Scénario 6 du cahier : consulter la liste initiale."
+          }
+        },
+        {
+          "name": "02 - Créer une offre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Création → 201\", () => pm.response.to.have.status(201));",
+                  "const o = pm.response.json();",
+                  "pm.test(\"Identifiant attribué par le serveur\", () => pm.expect(o.id).to.be.a(\"number\"));",
+                  "pm.test(\"En-tête Location présent\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/offres/\" + o.id));",
+                  "pm.collectionVariables.set(\"offreId\", o.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Scénario 7 : créer une ressource et relever l'identifiant généré (sauvegardé dans {{offreId}}).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Développeur Full Stack\",\n  \"entreprise\": \"Gabès Digital\",\n  \"ville\": \"Gabès\",\n  \"description\": \"Stage PFE : API REST + front-end.\",\n  \"competencesRequises\": [\"Java\", \"Spring Boot\", \"JavaScript\", \"Git\"],\n  \"nbPlaces\": 2,\n  \"dateLimite\": \"{{dateFuture}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03 - Vérifier l'offre dans la liste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Liste → 200\", () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get(\"offreId\"));",
+                  "pm.test(\"L'offre créée apparaît dans la liste\", () => pm.expect(pm.response.json().map(o => o.id)).to.include(id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Scénario 8."
+          }
+        },
+        {
+          "name": "04 - Consulter l'offre créée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consultation → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bon titre\", () => pm.expect(pm.response.json().titre).to.eql(\"Développeur Full Stack\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/{{offreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "{{offreId}}"
+              ]
+            },
+            "description": "Scénario 9."
+          }
+        },
+        {
+          "name": "05 - Modifier l'offre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Modification → 200\", () => pm.response.to.have.status(200));",
+                  "const o = pm.response.json();",
+                  "pm.test(\"Titre modifié\", () => pm.expect(o.titre).to.eql(\"Développeur Full Stack (modifié)\"));",
+                  "pm.test(\"Places modifiées\", () => pm.expect(o.nbPlaces).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/{{offreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "{{offreId}}"
+              ]
+            },
+            "description": "Scénario 10.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Développeur Full Stack (modifié)\",\n  \"entreprise\": \"Gabès Digital\",\n  \"ville\": \"Gabès\",\n  \"description\": \"Description mise à jour.\",\n  \"competencesRequises\": [\"Java\", \"Spring Boot\", \"React\", \"Git\"],\n  \"nbPlaces\": 3,\n  \"dateLimite\": \"{{dateFuture}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "06 - Vérifier la modification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consultation → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La modification est visible\", () => pm.expect(pm.response.json().competencesRequises).to.include(\"React\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/{{offreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "{{offreId}}"
+              ]
+            },
+            "description": "Scénario 10 (vérification)."
+          }
+        },
+        {
+          "name": "07 - Supprimer l'offre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Suppression → 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Aucun corps de réponse\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/{{offreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "{{offreId}}"
+              ]
+            },
+            "description": "Scénario 11."
+          }
+        },
+        {
+          "name": "08 - Vérifier la disparition",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Offre supprimée → 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Code d'erreur = E-404-OFFRE\", () => pm.expect(pm.response.json().code).to.eql(\"E-404-OFFRE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/{{offreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "{{offreId}}"
+              ]
+            },
+            "description": "Scénario 11 (vérification)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Cas d'erreur (scénarios 12 à 15 + bonus)",
+      "item": [
+        {
+          "name": "09 - POST corps vide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Corps vide → 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Code d'erreur = E-400-JSON\", () => pm.expect(pm.response.json().code).to.eql(\"E-400-JSON\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Scénario 12.",
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10 - POST JSON mal formé (virgule oubliée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"JSON mal formé → 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Code d'erreur = E-400-JSON\", () => pm.expect(pm.response.json().code).to.eql(\"E-400-JSON\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Scénario 12.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Test\"\n  \"entreprise\": \"X\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11 - POST champ inconnu (faute de frappe 'titr')",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Champ inconnu → 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Code d'erreur = E-400-JSON\", () => pm.expect(pm.response.json().code).to.eql(\"E-400-JSON\"));",
+                  "pm.test(\"Le message cite le champ fautif\", () => pm.expect(pm.response.json().detail).to.include(\"titr\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "⭐ Bonus : fail-on-unknown-properties.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titr\": \"Faute de frappe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "12 - POST données invalides (règles métier)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Validation → 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Code d'erreur = E-400-VALIDATION\", () => pm.expect(pm.response.json().code).to.eql(\"E-400-VALIDATION\"));",
+                  "const f = pm.response.json().fieldErrors;",
+                  "pm.test(\"Toutes les erreurs sont listées en une fois\", () => pm.expect(f).to.have.all.keys(\"titre\",\"competencesRequises\",\"nbPlaces\",\"dateLimite\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Scénario 13 : titre vide, aucune compétence, 50 places, date passée.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"\",\n  \"entreprise\": \"Gabès Digital\",\n  \"ville\": \"Gabès\",\n  \"competencesRequises\": [],\n  \"nbPlaces\": 50,\n  \"dateLimite\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "13 - PUT sur un identifiant inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"PUT inexistant → 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Code d'erreur = E-404-OFFRE\", () => pm.expect(pm.response.json().code).to.eql(\"E-404-OFFRE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "99"
+              ]
+            },
+            "description": "Scénario 14.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Développeur Full Stack (modifié)\",\n  \"entreprise\": \"Gabès Digital\",\n  \"ville\": \"Gabès\",\n  \"description\": \"Description mise à jour.\",\n  \"competencesRequises\": [\"Java\", \"Spring Boot\", \"React\", \"Git\"],\n  \"nbPlaces\": 3,\n  \"dateLimite\": \"{{dateFuture}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "14 - DELETE sur un identifiant inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE inexistant → 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Code d'erreur = E-404-OFFRE\", () => pm.expect(pm.response.json().code).to.eql(\"E-404-OFFRE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "99"
+              ]
+            },
+            "description": "Scénario 14 (le TP 4 renvoyait 204 ici)."
+          }
+        },
+        {
+          "name": "15 - Accept: application/json",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"JSON demandé → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "1"
+              ]
+            },
+            "description": "Scénario 15."
+          }
+        },
+        {
+          "name": "16 - Accept: text/xml",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"XML non supporté → 406\", () => pm.response.to.have.status(406));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/xml"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "1"
+              ]
+            },
+            "description": "Scénario 15 : le serveur ne produit que du JSON → 406 Not Acceptable."
+          }
+        },
+        {
+          "name": "17 - Identifiant non numérique",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mauvais type → 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Code d'erreur = E-400-PARAMETRE\", () => pm.expect(pm.response.json().code).to.eql(\"E-400-PARAMETRE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "abc"
+              ]
+            },
+            "description": "⭐ Bonus."
+          }
+        },
+        {
+          "name": "18 - Méthode non autorisée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Méthode → 405\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "⭐ Bonus : 405."
+          }
+        },
+        {
+          "name": "19 - Content-Type non supporté",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Content-Type → 415\", () => pm.response.to.have.status(415));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "⭐ Bonus : 415.",
+            "body": {
+              "mode": "raw",
+              "raw": "titre=Test",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Règles métier et matching (bonus)",
+      "item": [
+        {
+          "name": "20 - Étudiant : email déjà utilisé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Email dupliqué → 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Code d'erreur = E-409-EMAIL\", () => pm.expect(pm.response.json().code).to.eql(\"E-409-EMAIL\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "description": "L'email est unique, sans tenir compte des majuscules.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Copie\",\n  \"email\": \"ISLEM.MABROUK@isimg.tn\",\n  \"specialite\": \"LSIM\",\n  \"competences\": [\"Java\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "21 - Étudiant : email invalide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Email invalide → 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Code d'erreur = E-400-VALIDATION\", () => pm.expect(pm.response.json().code).to.eql(\"E-400-VALIDATION\"));",
+                  "pm.test(\"Erreur sur le champ email\", () => pm.expect(pm.response.json().fieldErrors).to.have.property(\"email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Test\",\n  \"email\": \"pas-un-email\",\n  \"specialite\": \"LSIM\",\n  \"competences\": [\"Java\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "22 - Matching de l'offre 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Matching → 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Classement par score décroissant\", () => pm.expect(r[0].score).to.be.at.least(r[r.length-1].score));",
+                  "pm.test(\"Islem en tête avec 75 %\", () => { pm.expect(r[0].etudiantNom).to.eql(\"Islem Mabrouk\"); pm.expect(r[0].score).to.eql(75); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/1/matching",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "1",
+                "matching"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "23 - Recommandations pour l'étudiant 3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Recommandations → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Flutter recommandé en premier\", () => pm.expect(pm.response.json()[0].offreTitre).to.eql(\"Développeur Mobile Flutter\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/3/recommandations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "3",
+                "recommandations"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "24 - Postuler (score calculé automatiquement)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Candidature → 201\", () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.test(\"Score calculé par le serveur (75 %)\", () => pm.expect(c.score).to.eql(75));",
+                  "pm.test(\"Statut initial EN_ATTENTE\", () => pm.expect(c.statut).to.eql(\"EN_ATTENTE\"));",
+                  "pm.collectionVariables.set(\"candidatureId\", c.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures"
+              ]
+            },
+            "description": "⭐ Le client tente d'imposer score=100 : le serveur l'ignore (READ_ONLY) et calcule 75.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": 1,\n  \"offreId\": 1,\n  \"motivation\": \"Passionné par le développement backend.\",\n  \"score\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "25 - Postuler deux fois",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Doublon → 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Code d'erreur = E-409-DOUBLON\", () => pm.expect(pm.response.json().code).to.eql(\"E-409-DOUBLON\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": 1,\n  \"offreId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "26 - Postuler avec un étudiant inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Étudiant inexistant → 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Code d'erreur = E-404-ETUDIANT\", () => pm.expect(pm.response.json().code).to.eql(\"E-404-ETUDIANT\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": 99,\n  \"offreId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "27 - Accepter la candidature (PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Acceptation → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Statut ACCEPTEE\", () => pm.expect(pm.response.json().statut).to.eql(\"ACCEPTEE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures/{{candidatureId}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures",
+                "{{candidatureId}}",
+                "statut"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"ACCEPTEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "28 - Revenir sur une décision",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Transition interdite → 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Code d'erreur = E-409-TRANSITION\", () => pm.expect(pm.response.json().code).to.eql(\"E-409-TRANSITION\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures/{{candidatureId}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures",
+                "{{candidatureId}}",
+                "statut"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"REFUSEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "29 - Statut inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Valeur d'enum invalide → 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Code d'erreur = E-400-JSON\", () => pm.expect(pm.response.json().code).to.eql(\"E-400-JSON\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures/{{candidatureId}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures",
+                "{{candidatureId}}",
+                "statut"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"OK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "30 - Filtrer les candidatures acceptées",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Filtre → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Uniquement des ACCEPTEE\", () => pm.response.json().forEach(c => pm.expect(c.statut).to.eql(\"ACCEPTEE\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures?statut=ACCEPTEE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "ACCEPTEE"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
