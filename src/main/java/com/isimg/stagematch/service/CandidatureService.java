@@ -189,6 +189,19 @@ public class CandidatureService {
         return ids.size();
     }
 
+    /** Suppression en cascade : quand un étudiant est supprimé, ses candidatures aussi. */
+    public int supprimerCandidaturesDeLEtudiant(Long etudiantId) {
+        List<Long> ids = candidatures.values().stream()
+                .filter(c -> c.getEtudiantId().equals(etudiantId))
+                .map(Candidature::getId)
+                .toList();
+        ids.forEach(candidatures::remove);
+        if (!ids.isEmpty()) {
+            log.info("{} candidature(s) supprimée(s) avec l'étudiant #{}", ids.size(), etudiantId);
+        }
+        return ids.size();
+    }
+
     // ---------- Outils internes ----------
 
     private void verifierPlaceDisponible(Offre offre) {
