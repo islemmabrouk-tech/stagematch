@@ -40,6 +40,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
+		<!-- Sécurité : HTTP Basic Authentication (section 9 du cahier des charges) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
 		<!-- Documentation OpenAPI + Swagger UI (section 8 du cahier des charges) -->
 		<dependency>
 			<groupId>org.springdoc</groupId>

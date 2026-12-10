@@ -1,8 +1,11 @@
 package com.isimg.stagematch.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.springframework.context.annotation.Bean;
@@ -35,10 +38,19 @@ public class OpenApiConfig {
                                 **Format des erreurs** : toutes les erreurs renvoient un objet `ErrorMessage`
                                 (`status`, `code`, `detail`, `path`, `timestamp`, et `fieldErrors` pour la validation).
 
+                                **Sécurité** : HTTP Basic. Cliquez sur **Authorize** 🔒 et utilisez un compte de test :
+                                `etudiant / etudiant123`, `entreprise / entreprise123` ou `admin / admin123`.
+
                                 Projet du module SOA et Services Web — LSIM3, ISIM Gabès.
                                 """)
                         .contact(new Contact().name("Islem Mabrouk").email("islem.mabrouk@isimg.tn")))
                 .servers(List.of(new Server().url("http://localhost:8080").description("Serveur local")))
+                // ⭐ Bouton "Authorize" dans Swagger UI : schéma HTTP Basic appliqué à toutes les opérations
+                .components(new Components().addSecuritySchemes("basicAuth", new SecurityScheme()
+                        .type(SecurityScheme.Type.HTTP)
+                        .scheme("basic")
+                        .description("Comptes de test : etudiant/etudiant123, entreprise/entreprise123, admin/admin123")))
+                .addSecurityItem(new SecurityRequirement().addList("basicAuth"))
                 .tags(List.of(
                         new Tag().name("Offres").description("Offres de stage publiées par les entreprises (CRUD complet)"),
                         new Tag().name("Étudiants").description("Étudiants inscrits et leurs compétences"),

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "ba462ada-6c7e-4ab7-ac89-d016ae9df78e",
     "name": "StageMatch API",
-    "description": "Collection de tests du projet StageMatch (SOA et Services Web, LSIM3 — ISIM Gabès).\n\n⚠️ Redémarrer le serveur avant chaque exécution complète (stockage en mémoire).\nExécution : clic droit sur la collection → Run collection.",
+    "description": "Collection de tests du projet StageMatch (SOA et Services Web, LSIM3 — ISIM Gabès).\n\n⚠️ Redémarrer le serveur avant chaque exécution complète (stockage en mémoire).\nExécution : clic droit sur la collection → Run collection.\n\n🔐 Authentification : HTTP Basic au niveau de la collection (variables {{user}} / {{password}}, admin par défaut). Le dossier 4 teste 401 et 403 avec d'autres comptes.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -34,6 +34,14 @@
     {
       "key": "dateFuture",
       "value": ""
+    },
+    {
+      "key": "user",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "admin123"
     }
   ],
   "item": [
@@ -1348,6 +1356,458 @@
           }
         }
       ]
+    },
+    {
+      "name": "4. Sécurité : 401 / 403 / rôles (section 9)",
+      "item": [
+        {
+          "name": "31 - Sans identifiants → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sans identifiants → 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Code E-401 (ErrorMessage JSON)\", () => pm.expect(pm.response.json().code).to.eql(\"E-401\"));",
+                  "pm.test(\"En-tête WWW-Authenticate présent\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Basic\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Section 9 : une requête sans identifiants retourne 401.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "32 - Mauvais mot de passe (1234) → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mot de passe incorrect → 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Code E-401\", () => pm.expect(pm.response.json().code).to.eql(\"E-401\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Section 9 : identifiants incorrects → 401.",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "1234",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "33 - Identifiants valides (etudiant) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Identifiants valides → 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "etudiant",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "etudiant123",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "34 - En-tête Authorization écrit à la main",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Basic + Base64(etudiant:etudiant123) → 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic ZXR1ZGlhbnQ6ZXR1ZGlhbnQxMjM="
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres"
+              ]
+            },
+            "description": "Valeur Basic = Base64(\"etudiant:etudiant123\") = ZXR1ZGlhbnQ6ZXR1ZGlhbnQxMjM=. Base64 n'est PAS un chiffrement : d'où HTTPS obligatoire en production.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "35 - ETUDIANT supprime une offre → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rôle insuffisant → 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Code E-403\", () => pm.expect(pm.response.json().code).to.eql(\"E-403\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "1"
+              ]
+            },
+            "description": "⭐ Bonus : rôles. Seul ADMIN peut supprimer.",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "etudiant",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "etudiant123",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "36 - ENTREPRISE postule → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Une entreprise ne postule pas → 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "candidatures"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "entreprise",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "entreprise123",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": 2,\n  \"offreId\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "37 - ETUDIANT consulte le matching → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Matching réservé aux entreprises → 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/1/matching",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "1",
+                "matching"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "etudiant",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "etudiant123",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "38 - ENTREPRISE consulte le matching → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Entreprise autorisée → 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/offres/1/matching",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offres",
+                "1",
+                "matching"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "entreprise",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "entreprise123",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "39 - Swagger accessible sans identifiants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Documentation publique → 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Titre de l'API\", () => pm.expect(pm.response.json().info.title).to.eql(\"StageMatch API\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v3/api-docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v3",
+                "api-docs"
+              ]
+            },
+            "description": "Section 9 : OpenAPI et Swagger UI restent accessibles sans authentification.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{user}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  }
 }
