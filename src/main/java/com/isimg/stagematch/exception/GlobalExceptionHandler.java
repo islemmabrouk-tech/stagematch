@@ -87,10 +87,8 @@ public class GlobalExceptionHandler {
 
         if (message.startsWith("Required request body is missing")) {
             detail = "Le corps de la requête est obligatoire (JSON attendu)";
-        } else if (cause.contains("Unrecognized") ) {
-            Matcher m = NOM_ENTRE_GUILLEMETS.matcher(cause);
-            String champ = m.find() ? m.group(1) : "?";
-            detail = "Champ inconnu : \"" + champ + "\". Vérifiez l'orthographe des noms de champs.";
+        } else if (champInconnu(e) != null) {
+            detail = "Champ inconnu : \"" + champInconnu(e) + "\". Vérifiez l'orthographe des noms de champs.";
         } else if (cause.contains("not one of the values accepted")) {
             detail = "Valeur non autorisée pour un champ à liste fermée (ex : statut = EN_ATTENTE, ACCEPTEE ou REFUSEE)";
         }
@@ -150,7 +148,34 @@ public class GlobalExceptionHandler {
                 "Erreur interne inattendue. Réessayez plus tard.", req);
     }
 
-    // ---------- Outil ----------
+    // ---------- Outils ----------
+
+    /**
+     * Retrouve le nom du champ inconnu (ex : "titr") dans la chaîne des causes.
+     * Fonctionne avec Jackson 2 et Jackson 3 (Spring Boot 4) sans dépendre de leur package.
+     */
+    private static String champInconnu(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t.getClass().getSimpleName().equals("UnrecognizedPropertyException")) {
+                try {
+                    Object nom = t.getClass().getMethod("getPropertyName").invoke(t);
+                    if (nom != null) {
+                        return nom.toString();
+                    }
+                } catch (ReflectiveOperationException ignore) {
+                    // on tente l'extraction depuis le message ci-dessous
+                }
+            }
+            String msg = t.getMessage();
+            if (msg != null && msg.toLowerCase().contains("unrecognized")) {
+                Matcher m = NOM_ENTRE_GUILLEMETS.matcher(msg);
+                if (m.find()) {
+                    return m.group(1);
+                }
+            }
+        }
+        return null;
+    }
 
     private ResponseEntity<ErrorMessage> reponse(HttpStatus status, String code, String detail,
                                                  HttpServletRequest req) {
